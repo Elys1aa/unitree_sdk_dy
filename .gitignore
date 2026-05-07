@@ -6,3 +6,7 @@ __pycache__/
 .ruff_cache/
 .env
 *.log
+*.egg-info/
+dist/
+.coverage
+htmlcov/
