@@ -1,0 +1,43 @@
+---
+description: Repository-wide workflow rules for Cursor agent (unitree_sdk_dy)
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# Cursor 在本仓库的硬性行为约束
+
+> alwaysApply 规则。若与用户当次指令冲突，**先说明冲突并等用户明确放行**。
+
+## 必须做
+
+1. **改代码前**阅读 `AGENTS.md`，确认范围与风险。
+2. **改代码后**至少跑一次 `bash scripts/verify.sh`，失败则修到通过或停下汇报。
+3. **合入 `main` 的路径**：从 `main` 拉新分支 → 小步 commit → `git push -u origin <branch>` → `gh pr create --base main`（正文按 PR 模板）→ 若仓库已开启则 `gh pr merge --auto --squash`。
+4. GitHub **网页**才能做的设置（auto-merge、branch protection、Codex 仓库开关）**不可代劳**，须输出**人工待办清单**。
+
+## 严格禁止
+
+1. **禁止** `git push` 直接更新远端 `main`。
+2. **禁止** `git push --force` 到 `main` 或他人依赖的远端分支。
+3. **禁止** 修改用户机器上 `~/.ssh/config` 里**已有**非本仓库说明的条目；与本指南相关的 SSH 说明**不得**写入本 git 仓库。
+4. **禁止** `git add`：`.venv/`、`__pycache__/`、`*.pyc`、`.env`、含 token 的文件、体积异常的大二进制（除非 owner 明确要 LFS）。
+5. **禁止** 为绿而删测试、注释断言、把 `verify.sh` 改成跳过检查。
+6. **禁止** 无用户明确要求时做大范围重构、批量改名、目录搬迁。
+
+## Python / uv 特定
+
+- 依赖以 `pyproject.toml` 与 `uv.lock` 为准；新增依赖后须 `uv lock` 并提交 lockfile（若项目约定锁文件入库）。
+- 不要假设全局已装依赖；以 `uv run` / `verify.sh` 为准。
+
+## 工具与远程
+
+- 优先用 Cursor 内置读写工具编辑仓库文件。
+- 与 GitHub 通信的 remote **使用** `git@github.com:Elys1aa/unitree_sdk_dy.git`（SSH），不要改回带 token 的 HTTPS。
+
+## 每次任务收尾须说明
+
+1. 改动文件摘要（或 `git diff --stat`）。
+2. 跑了哪些命令、结果。
+3. PR 链接（若已创建）。
+4. 仍须人类处理的网页 / 硬件事项。
